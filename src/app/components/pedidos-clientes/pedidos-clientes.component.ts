@@ -6,6 +6,9 @@ import { FormsModule } from '@angular/forms';
 import { Clientes } from '../../interfaces/clientes';
 import { Categorias } from '../../interfaces/categorias';
 import { LoginResponse } from '../../interfaces/login';
+import { Usuario } from '../../interfaces/usuarios';
+import { UsuariosService } from '../../services/usuarios/usuarios.service';
+import * as XLSX from 'xlsx';
 
 import {
   PedidoCliente,
@@ -48,16 +51,23 @@ interface ConversionFormulario {
 })
 export class PedidosClientesComponent implements OnInit {
 
+  // ==========================================
   // DATOS PRINCIPALES
+  // ==========================================
+
   pedidos: PedidoCliente[] = [];
   pedidosResumen: PedidoCliente[] = [];
 
   clientes: Clientes[] = [];
   categorias: Categorias[] = [];
+  usuarios: Usuario[] = [];
 
   pedidosFiltrados: PedidoCliente[] = [];
 
+  // ==========================================
   // ESTADOS
+  // ==========================================
+
   cargando = false;
   guardando = false;
 
@@ -69,14 +79,20 @@ export class PedidosClientesComponent implements OnInit {
   filtroEstado = 'TODOS';
   busqueda = '';
 
+  // ==========================================
   // MODALES
+  // ==========================================
+
   mostrarFormulario = false;
   mostrarConversion = false;
 
   pedidoSeleccionado: PedidoCliente | null = null;
   detalleSeleccionado: DetallePedidoCliente | null = null;
 
+  // ==========================================
   // FORMULARIO PEDIDO
+  // ==========================================
+
   idClienteSeleccionado: number | null = null;
   observacionesPedido = '';
 
@@ -84,18 +100,25 @@ export class PedidosClientesComponent implements OnInit {
     this.nuevoDetalle()
   ];
 
+  // ==========================================
   // FORMULARIO CONVERSION
+  // ==========================================
+
   conversion: ConversionFormulario = this.nuevaConversion();
 
+  // ==========================================
   // USUARIO AUTENTICADO
+  // ==========================================
+
   usuarioActual: LoginResponse | null = null;
 
   constructor(
     private pedidosService: PedidosClientesService,
     private clientesService: ClientesService,
     private categoriasService: CategoriasService,
-    private authService: AuthService
-  ) {}
+    private authService: AuthService,
+    private usuariosService: UsuariosService
+  ) { }
 
   // ==========================================
   // INICIALIZACION
@@ -106,6 +129,7 @@ export class PedidosClientesComponent implements OnInit {
 
     this.cargarClientes();
     this.cargarCategorias();
+    this.cargarUsuarios();
     this.cargarPedidos();
     this.cargarResumen();
   }
@@ -149,6 +173,35 @@ export class PedidosClientesComponent implements OnInit {
   }
 
   // ==========================================
+  // CARGAR USUARIOS
+  // ==========================================
+
+  cargarUsuarios(): void {
+    this.usuariosService.getUsuarios().subscribe({
+      next: response => {
+        this.usuarios = Array.isArray(response.body)
+          ? response.body
+          : [];
+
+        this.aplicarFiltros();
+      },
+      error: error => {
+        console.error('Error al cargar usuarios:', error);
+        this.usuarios = [];
+        this.aplicarFiltros();
+      }
+    });
+  }
+
+  obtenerNombreUsuario(idUsuario: number): string {
+    const usuario = this.usuarios.find(
+      item => item.idUsuario === idUsuario
+    );
+
+    return usuario?.username || `Usuario #${idUsuario}`;
+  }
+
+  // ==========================================
   // FORMULARIOS
   // ==========================================
 
@@ -185,9 +238,13 @@ export class PedidosClientesComponent implements OnInit {
         this.clientes = Array.isArray(response.body)
           ? response.body
           : [];
+
+        this.aplicarFiltros();
       },
       error: () => {
         this.error = 'No fue posible cargar los clientes.';
+        this.clientes = [];
+        this.aplicarFiltros();
       }
     });
   }
@@ -205,6 +262,7 @@ export class PedidosClientesComponent implements OnInit {
       },
       error: () => {
         this.error = 'No fue posible cargar las categorías.';
+        this.categorias = [];
       }
     });
   }
@@ -254,22 +312,46 @@ export class PedidosClientesComponent implements OnInit {
   aplicarFiltros(): void {
     let resultado = [...this.pedidos];
 
+    // Filtrar por estado
     if (this.filtroEstado !== 'TODOS') {
       resultado = resultado.filter(
         pedido => pedido.estado === this.filtroEstado
       );
     }
 
+    // Buscar por pedido, cliente, usuario, estado,
+    // observaciones o descripción de los artículos
     if (this.busqueda.trim()) {
       const termino = this.busqueda.toLowerCase().trim();
 
       resultado = resultado.filter(pedido => {
         const cliente = this.obtenerNombreCliente(pedido.idCliente);
+        const usuario = this.obtenerNombreUsuario(pedido.idUsuario);
+        const observaciones = pedido.observaciones || '';
+        const estado = pedido.estado || '';
+
+        let coincideDetalle = false;
+
+        for (const detalle of pedido.detalles || []) {
+          const descripcion = detalle.descripcionProducto || '';
+          const observacionesDetalle = detalle.observaciones || '';
+
+          if (
+            descripcion.toLowerCase().includes(termino) ||
+            observacionesDetalle.toLowerCase().includes(termino)
+          ) {
+            coincideDetalle = true;
+            break;
+          }
+        }
 
         return (
           String(pedido.idPedido).includes(termino) ||
           cliente.toLowerCase().includes(termino) ||
-          pedido.estado.toLowerCase().includes(termino)
+          usuario.toLowerCase().includes(termino) ||
+          estado.toLowerCase().includes(termino) ||
+          observaciones.toLowerCase().includes(termino) ||
+          coincideDetalle
         );
       });
     }
@@ -296,6 +378,10 @@ export class PedidosClientesComponent implements OnInit {
   }
 
   cerrarFormulario(): void {
+    if (this.guardando) {
+      return;
+    }
+
     this.mostrarFormulario = false;
   }
 
@@ -316,6 +402,10 @@ export class PedidosClientesComponent implements OnInit {
   }
 
   registrarPedido(): void {
+    if (this.guardando) {
+      return;
+    }
+
     this.error = '';
     this.mensaje = '';
 
@@ -352,7 +442,7 @@ export class PedidosClientesComponent implements OnInit {
         descripcionProducto: detalle.descripcionProducto.trim(),
         cantidad: Number(detalle.cantidad),
         precioEstimado: Number(detalle.precioEstimado),
-        observaciones: detalle.observaciones.trim()
+        observaciones: (detalle.observaciones || '').trim()
       }));
 
     const request: PedidoClienteRequest = {
@@ -369,7 +459,8 @@ export class PedidosClientesComponent implements OnInit {
         this.guardando = false;
 
         if (!response.body) {
-          this.error = response.mensaje || 'No se pudo registrar el pedido.';
+          this.error = response.mensaje ||
+            'No se pudo registrar el pedido.';
           return;
         }
 
@@ -395,8 +486,16 @@ export class PedidosClientesComponent implements OnInit {
   // ==========================================
 
   cambiarEstado(pedido: PedidoCliente, estado: string): void {
+    if (this.guardando) {
+      return;
+    }
+
     this.error = '';
     this.mensaje = '';
+
+    if (estado === pedido.estado) {
+      return;
+    }
 
     if (estado === 'RECIBIDO') {
       const confirmar = confirm(
@@ -420,6 +519,8 @@ export class PedidosClientesComponent implements OnInit {
       }
     }
 
+    this.guardando = true;
+
     this.pedidosService.actualizarEstado(
       pedido.idPedido,
       {
@@ -428,9 +529,12 @@ export class PedidosClientesComponent implements OnInit {
       }
     ).subscribe({
       next: response => {
+        this.guardando = false;
+
         if (!response.body) {
           this.error = response.mensaje ||
             'No fue posible actualizar el estado.';
+          this.cargarPedidos();
           return;
         }
 
@@ -441,6 +545,8 @@ export class PedidosClientesComponent implements OnInit {
         this.cargarResumen();
       },
       error: err => {
+        this.guardando = false;
+
         this.error = err?.error?.mensaje ||
           'Error al actualizar el estado del pedido.';
 
@@ -484,12 +590,19 @@ export class PedidosClientesComponent implements OnInit {
   }
 
   cerrarConversion(): void {
+    if (this.guardando) {
+      return;
+    }
+
     this.mostrarConversion = false;
     this.pedidoSeleccionado = null;
     this.detalleSeleccionado = null;
   }
 
   confirmarConversion(): void {
+    if (this.guardando) {
+      return;
+    }
 
     if (!this.pedidoSeleccionado || !this.detalleSeleccionado) {
       this.error = 'No se seleccionó un detalle para convertir.';
@@ -530,6 +643,20 @@ export class PedidosClientesComponent implements OnInit {
       return;
     }
 
+    if (
+      this.conversion.idCategoria !== null &&
+      (!Number.isInteger(Number(this.conversion.idCategoria)) ||
+        Number(this.conversion.idCategoria) <= 0)
+    ) {
+      this.error = 'Selecciona una categoría válida.';
+      return;
+    }
+
+    if (!this.conversion.motivo.trim()) {
+      this.error = 'Ingresa el motivo de la entrada al inventario.';
+      return;
+    }
+
     const request: RegistrarProductoPedidoRequest = {
       codigo: this.conversion.codigo.trim(),
       nombre: this.conversion.nombre.trim(),
@@ -544,6 +671,7 @@ export class PedidosClientesComponent implements OnInit {
 
     this.guardando = true;
     this.error = '';
+    this.mensaje = '';
 
     this.pedidosService.convertirProducto(
       this.pedidoSeleccionado.idPedido,
@@ -562,7 +690,9 @@ export class PedidosClientesComponent implements OnInit {
         this.mensaje = response.mensaje ||
           'Producto registrado y entrada de inventario realizada.';
 
-        this.cerrarConversion();
+        this.mostrarConversion = false;
+        this.pedidoSeleccionado = null;
+        this.detalleSeleccionado = null;
 
         this.cargarPedidos();
         this.cargarResumen();
@@ -619,7 +749,7 @@ export class PedidosClientesComponent implements OnInit {
   }
 
   formatearEstado(estado: string): string {
-    return estado.replace(/_/g, ' ');
+    return (estado || '').replace(/_/g, ' ');
   }
 
   trackByPedido(
@@ -635,4 +765,119 @@ export class PedidosClientesComponent implements OnInit {
   ): number {
     return detalle.idDetallePedido;
   }
+
+
+
+  esAdministrador(): boolean {
+    if (!this.usuarioActual || !this.usuarioActual.rol) {
+      return false;
+    }
+
+    return this.usuarioActual.rol
+      .toString()
+      .toLowerCase()
+      .includes('admin');
+  }
+
+
+
+descargarPedidosExcel(): void {
+
+  // Solo el administrador puede descargar
+  if (!this.esAdministrador()) {
+    return;
+  }
+
+  if (this.pedidosFiltrados.length === 0) {
+    alert('No hay pedidos para descargar.');
+    return;
+  }
+
+  const encabezados = [
+    'Número de pedido',
+    'Cliente',
+    'Usuario',
+    'Fecha',
+    'Detalles del pedido',
+    'Observaciones',
+    'Total estimado',
+    'Estado'
+  ];
+
+  const filas: any[][] = [];
+
+  for (const pedido of this.pedidosFiltrados) {
+
+    let detallesTexto = '';
+
+    for (const detalle of pedido.detalles || []) {
+
+      const subtotal =
+        Number(detalle.cantidad) * Number(detalle.precioEstimado);
+
+      detallesTexto +=
+        `${detalle.descripcionProducto}\n` +
+        `Cantidad: ${detalle.cantidad}\n` +
+        `Precio: $${detalle.precioEstimado}\n` +
+        `Subtotal: $${subtotal}\n\n`;
+    }
+
+    filas.push([
+      pedido.idPedido,
+      this.obtenerNombreCliente(pedido.idCliente),
+      this.obtenerNombreUsuario(pedido.idUsuario),
+      pedido.fechaPedido
+        ? new Date(pedido.fechaPedido).toLocaleString('es-MX')
+        : '',
+      detallesTexto.trim() || 'Sin artículos',
+      pedido.observaciones || 'Sin observaciones',
+      this.obtenerTotalEstimado(pedido),
+      this.formatearEstado(pedido.estado)
+    ]);
+  }
+
+  // Crear hoja de Excel
+  const datos = [encabezados, ...filas];
+
+  const hoja = XLSX.utils.aoa_to_sheet(datos);
+
+  // Ancho de las columnas
+  hoja['!cols'] = [
+    { wch: 16 }, // Pedido
+    { wch: 25 }, // Cliente
+    { wch: 20 }, // Usuario
+    { wch: 22 }, // Fecha
+    { wch: 45 }, // Detalles
+    { wch: 40 }, // Observaciones
+    { wch: 18 }, // Total
+    { wch: 25 }  // Estado
+  ];
+
+  // Altura de encabezados y filas
+  hoja['!rows'] = [
+    { hpt: 30 },
+    ...filas.map(() => ({ hpt: 75 }))
+  ];
+
+  // Activar filtros en encabezados
+  hoja['!autofilter'] = {
+    ref: hoja['!ref']!
+  };
+
+  // Crear libro
+  const libro = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    libro,
+    hoja,
+    'Pedidos'
+  );
+
+  // Descargar archivo
+  XLSX.writeFile(
+    libro,
+    'Reporte_Pedidos_Clientes.xlsx'
+  );
+}
+
 }

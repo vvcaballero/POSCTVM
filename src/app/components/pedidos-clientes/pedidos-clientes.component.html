@@ -1,4 +1,3 @@
-
 <div class="pedidos-container">
 
   <!-- ENCABEZADO -->
@@ -8,7 +7,7 @@
       <p>Administra solicitudes, recepción y conversión de productos.</p>
     </div>
 
-    <button class="btn btn-primary" (click)="abrirFormulario()">
+    <button type="button" class="btn btn-primary" (click)="abrirFormulario()">
       <i class="bi bi-plus-circle me-2"></i>
       Nuevo pedido
     </button>
@@ -17,84 +16,75 @@
   <!-- MENSAJES -->
   <div *ngIf="mensaje" class="alert alert-success alert-dismissible">
     {{ mensaje }}
-    <button type="button" class="btn-close" (click)="mensaje = ''"></button>
+    <button type="button" class="btn-close" (click)="mensaje = ''">
+    </button>
   </div>
 
   <div *ngIf="error" class="alert alert-danger alert-dismissible">
     {{ error }}
-    <button type="button" class="btn-close" (click)="error = ''"></button>
+    <button type="button" class="btn-close" (click)="error = ''">
+    </button>
   </div>
 
-<!-- RESUMEN -->
-<div class="summary-grid">
+  <!-- RESUMEN -->
+  <div class="summary-grid">
 
-  <div class="summary-card">
-    <div class="summary-icon icon-blue">
-      <i class="bi bi-clipboard-check"></i>
+    <div class="summary-card">
+      <div class="summary-icon icon-blue">
+        <i class="bi bi-clipboard-check"></i>
+      </div>
+      <div>
+        <span>Pedidos pendientes</span>
+        <h3>{{ totalPedidosPendientes }}</h3>
+      </div>
     </div>
-    <div>
-      <span>Pedidos pendientes</span>
-      <h3>{{ totalPedidosPendientes }}</h3>
+
+    <div class="summary-card">
+      <div class="summary-icon icon-green">
+        <i class="bi bi-box-seam"></i>
+      </div>
+      <div>
+        <span>Pedidos recibidos</span>
+        <h3>{{ totalPedidosRecibidos }}</h3>
+      </div>
     </div>
+
+    <div class="summary-card">
+      <div class="summary-icon icon-purple">
+        <i class="bi bi-check2-circle"></i>
+      </div>
+      <div>
+        <span>Pedidos convertidos</span>
+        <h3>{{ totalPedidosConvertidos }}</h3>
+      </div>
+    </div>
+
   </div>
-
-  <div class="summary-card">
-    <div class="summary-icon icon-green">
-      <i class="bi bi-box-seam"></i>
-    </div>
-    <div>
-      <span>Pedidos recibidos</span>
-      <h3>{{ totalPedidosRecibidos }}</h3>
-    </div>
-  </div>
-
-  <div class="summary-card">
-    <div class="summary-icon icon-purple">
-      <i class="bi bi-check2-circle"></i>
-    </div>
-    <div>
-      <span>Pedidos convertidos</span>
-      <h3>{{ totalPedidosConvertidos }}</h3>
-    </div>
-  </div>
-
-</div>
 
   <!-- CONTENIDO -->
   <div class="content-card">
 
-    <!-- PESTAÑAS -->
+    <!-- PESTAÑAS Y FILTROS -->
     <div class="toolbar">
+
       <div class="tabs">
-        <button
-          type="button"
-          [class.active]="vista === 'pendientes'"
-          (click)="cambiarVista('pendientes')">
+        <button type="button" [class.active]="vista === 'pendientes'" (click)="cambiarVista('pendientes')">
           <i class="bi bi-hourglass-split me-1"></i>
           Pendientes
         </button>
 
-        <button
-          type="button"
-          [class.active]="vista === 'historial'"
-          (click)="cambiarVista('historial')">
+        <button type="button" [class.active]="vista === 'historial'" (click)="cambiarVista('historial')">
           <i class="bi bi-clock-history me-1"></i>
           Historial
         </button>
       </div>
 
       <div class="filters">
-        <input
-          type="text"
-          class="form-control"
-          placeholder="Buscar por pedido o cliente..."
-          [(ngModel)]="busqueda"
-          (ngModelChange)="aplicarFiltros()">
 
-        <select
-          class="form-select"
-          [(ngModel)]="filtroEstado"
-          (ngModelChange)="aplicarFiltros()">
+        <input type="text" class="form-control" placeholder="Buscar por pedido, cliente, usuario o producto..."
+          [(ngModel)]="busqueda" (ngModelChange)="aplicarFiltros()">
+
+        <select class="form-select" [(ngModel)]="filtroEstado" (ngModelChange)="aplicarFiltros()">
 
           <option value="TODOS">Todos los estados</option>
           <option value="REGISTRADO">Registrado</option>
@@ -104,8 +94,22 @@
           <option value="RECIBIDO">Recibido</option>
           <option value="CONVERTIDO">Convertido</option>
           <option value="CANCELADO">Cancelado</option>
+
         </select>
+
+        <button
+        *ngIf="esAdministrador()"
+        type="button"
+        class="btn-descargar"
+        (click)="descargarPedidosExcel()">
+
+        <i class="bi bi-file-earmark-excel"></i>
+        Descargar Excel
+
+        </button>
+
       </div>
+
     </div>
 
     <!-- CARGANDO -->
@@ -117,12 +121,15 @@
     <!-- TABLA -->
     <div class="table-responsive" *ngIf="!cargando">
       <table class="table align-middle">
+
         <thead>
           <tr>
             <th>Pedido</th>
             <th>Cliente</th>
+            <th>Usuario</th>
             <th>Fecha</th>
             <th>Detalles</th>
+            <th>Observaciones</th>
             <th>Total estimado</th>
             <th>Estado</th>
             <th>Acciones</th>
@@ -130,23 +137,44 @@
         </thead>
 
         <tbody>
+
           <tr *ngFor="let pedido of pedidosFiltrados; trackBy: trackByPedido">
+
             <td>
               <strong>#{{ pedido.idPedido }}</strong>
             </td>
 
-            <td>{{ obtenerNombreCliente(pedido.idCliente) }}</td>
+            <td>
+              {{ obtenerNombreCliente(pedido.idCliente) }}
+            </td>
 
-            <td>{{ pedido.fechaPedido | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <div class="usuario-pedido">
+                <strong>
+                  {{ obtenerNombreUsuario(pedido.idUsuario) }}
+                </strong>
+                <small>Registró el pedido</small>
+              </div>
+            </td>
+
+            <td>
+              {{ pedido.fechaPedido | date:'dd/MM/yyyy HH:mm' }}
+            </td>
 
             <td>
               <span class="detail-count">
-                {{ pedido.detalles?.length || 0 }} artículo(s)
+               {{ pedido.detalles.length || 0 }} artículo(s)
               </span>
-              <small class="d-block text-muted"
-                *ngIf="pedido.detalles?.length">
+
+              <small class="d-block text-muted" *ngIf="pedido.detalles?.length">
                 {{ obtenerDetallesConvertidos(pedido) }} convertidos
               </small>
+            </td>
+
+            <td>
+              <span class="observaciones-tabla" [title]="pedido.observaciones || 'Sin observaciones'">
+                {{ pedido.observaciones || 'Sin observaciones' }}
+              </span>
             </td>
 
             <td class="fw-semibold">
@@ -162,18 +190,13 @@
             <td>
               <div class="action-buttons">
 
-                <button
-                  type="button"
-                  class="btn btn-sm btn-outline-primary"
-                  title="Ver detalles"
+                <button type="button" class="btn btn-sm btn-outline-primary" title="Ver detalles"
                   (click)="pedidoSeleccionado = pedido">
                   <i class="bi bi-eye"></i>
                 </button>
 
-                <select
-                  *ngIf="pedido.estado !== 'CONVERTIDO' && pedido.estado !== 'CANCELADO'"
-                  class="form-select form-select-sm state-select"
-                  [ngModel]="pedido.estado"
+                <select *ngIf="pedido.estado !== 'CONVERTIDO' && pedido.estado !== 'CANCELADO'"
+                  class="form-select form-select-sm state-select" [ngModel]="pedido.estado" [disabled]="guardando"
                   (ngModelChange)="cambiarEstado(pedido, $event)">
 
                   <option value="REGISTRADO">Registrado</option>
@@ -183,21 +206,23 @@
                   <option value="RECIBIDO">Recibido</option>
                   <option value="CANCELADO">Cancelar</option>
                 </select>
+
               </div>
             </td>
           </tr>
 
           <tr *ngIf="pedidosFiltrados.length === 0">
-            <td colspan="7" class="empty-state">
+            <td colspan="9" class="empty-state">
               <i class="bi bi-inbox"></i>
               <h5>No hay pedidos para mostrar</h5>
               <p>
                 {{ vista === 'pendientes'
-                  ? 'Registra un pedido nuevo para comenzar.'
-                  : 'Todavía no hay pedidos en el historial.' }}
+                ? 'Registra un pedido nuevo para comenzar.'
+                : 'Todavía no hay pedidos en el historial.' }}
               </p>
             </td>
           </tr>
+
         </tbody>
       </table>
     </div>
@@ -213,7 +238,7 @@
           <p>Agrega los artículos solicitados por el cliente.</p>
         </div>
 
-        <button class="close-button" (click)="cerrarFormulario()">
+        <button type="button" class="close-button" (click)="cerrarFormulario()" [disabled]="guardando">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
@@ -223,15 +248,11 @@
         <div class="mb-3">
           <label class="form-label">Cliente *</label>
 
-          <select
-            class="form-select"
-            [(ngModel)]="idClienteSeleccionado">
+          <select class="form-select" [(ngModel)]="idClienteSeleccionado" [disabled]="guardando">
 
             <option [ngValue]="null">Selecciona un cliente</option>
 
-            <option
-              *ngFor="let cliente of clientes"
-              [ngValue]="cliente.idCliente">
+            <option *ngFor="let cliente of clientes" [ngValue]="cliente.idCliente">
               {{ cliente.nombre }}
             </option>
           </select>
@@ -239,106 +260,82 @@
 
         <div class="mb-3">
           <label class="form-label">Observaciones generales</label>
-          <textarea
-            class="form-control"
-            rows="2"
-            [(ngModel)]="observacionesPedido"
-            placeholder="Observaciones del pedido..."></textarea>
+
+          <textarea class="form-control" rows="2" [(ngModel)]="observacionesPedido" [disabled]="guardando"
+            placeholder="Observaciones del pedido...">
+          </textarea>
         </div>
 
         <div class="details-header">
           <h5>Artículos solicitados</h5>
 
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-primary"
-            (click)="agregarDetalle()">
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="agregarDetalle()"
+            [disabled]="guardando">
             <i class="bi bi-plus-lg me-1"></i>
             Agregar artículo
           </button>
         </div>
 
-        <div
-          class="detail-form-card"
-          *ngFor="let detalle of detallesFormulario; let i = index">
+        <div class="detail-form-card" *ngFor="let detalle of detallesFormulario; let i = index">
 
           <div class="detail-form-title">
             <strong>Artículo {{ i + 1 }}</strong>
 
-            <button
-              type="button"
-              class="btn btn-sm btn-outline-danger"
-              (click)="eliminarDetalle(i)">
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminarDetalle(i)"
+              [disabled]="guardando">
               <i class="bi bi-trash"></i>
             </button>
           </div>
 
           <div class="row g-3">
+
             <div class="col-md-6">
               <label class="form-label">Descripción del producto *</label>
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="detalle.descripcionProducto"
-                [name]="'descripcion' + i"
-                placeholder="Ej. Teclado inalámbrico">
+
+              <input type="text" class="form-control" [(ngModel)]="detalle.descripcionProducto"
+                [name]="'descripcion' + i" [disabled]="guardando" placeholder="Ej. Teclado inalámbrico">
             </div>
 
             <div class="col-md-3">
               <label class="form-label">Cantidad *</label>
-              <input
-                type="number"
-                min="1"
-                class="form-control"
-                [(ngModel)]="detalle.cantidad"
-                [name]="'cantidad' + i">
+
+              <input type="number" min="1" step="1" class="form-control" [(ngModel)]="detalle.cantidad"
+                [name]="'cantidad' + i" [disabled]="guardando">
             </div>
 
             <div class="col-md-3">
               <label class="form-label">Precio estimado *</label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                class="form-control"
-                [(ngModel)]="detalle.precioEstimado"
-                [name]="'precio' + i">
+
+              <input type="number" min="0" step="0.01" class="form-control" [(ngModel)]="detalle.precioEstimado"
+                [name]="'precio' + i" [disabled]="guardando">
             </div>
 
             <div class="col-12">
               <label class="form-label">Observaciones del artículo</label>
-              <input
-                type="text"
-                class="form-control"
-                [(ngModel)]="detalle.observaciones"
-                [name]="'observaciones' + i"
-                placeholder="Color, modelo, características...">
+
+              <input type="text" class="form-control" [(ngModel)]="detalle.observaciones" [name]="'observaciones' + i"
+                [disabled]="guardando" placeholder="Color, modelo, características...">
             </div>
+
           </div>
         </div>
 
       </div>
 
       <div class="modal-footer-custom">
-        <button
-          class="btn btn-light"
-          (click)="cerrarFormulario()"
-          [disabled]="guardando">
+
+        <button type="button" class="btn btn-light" (click)="cerrarFormulario()" [disabled]="guardando">
           Cancelar
         </button>
 
-        <button
-          class="btn btn-primary"
-          (click)="registrarPedido()"
-          [disabled]="guardando">
+        <button type="button" class="btn btn-primary" (click)="registrarPedido()" [disabled]="guardando">
 
-          <span
-            *ngIf="guardando"
-            class="spinner-border spinner-border-sm me-2">
+          <span *ngIf="guardando" class="spinner-border spinner-border-sm me-2">
           </span>
 
-          Registrar pedido
+          {{ guardando ? 'Guardando...' : 'Registrar pedido' }}
         </button>
+
       </div>
     </div>
   </div>
@@ -356,7 +353,7 @@
           </p>
         </div>
 
-        <button class="close-button" (click)="cerrarConversion()">
+        <button type="button" class="close-button" (click)="cerrarConversion()" [disabled]="guardando">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
@@ -372,39 +369,31 @@
 
           <div class="col-md-6">
             <label class="form-label">Código *</label>
-            <input
-              type="text"
-              class="form-control"
-              [(ngModel)]="conversion.codigo">
+
+            <input type="text" class="form-control" [(ngModel)]="conversion.codigo" [disabled]="guardando">
           </div>
 
           <div class="col-md-6">
             <label class="form-label">Nombre *</label>
-            <input
-              type="text"
-              class="form-control"
-              [(ngModel)]="conversion.nombre">
+
+            <input type="text" class="form-control" [(ngModel)]="conversion.nombre" [disabled]="guardando">
           </div>
 
           <div class="col-12">
             <label class="form-label">Descripción</label>
-            <textarea
-              class="form-control"
-              rows="2"
-              [(ngModel)]="conversion.descripcion"></textarea>
+
+            <textarea class="form-control" rows="2" [(ngModel)]="conversion.descripcion" [disabled]="guardando">
+            </textarea>
           </div>
 
           <div class="col-md-6">
             <label class="form-label">Categoría</label>
-            <select
-              class="form-select"
-              [(ngModel)]="conversion.idCategoria">
+
+            <select class="form-select" [(ngModel)]="conversion.idCategoria" [disabled]="guardando">
 
               <option [ngValue]="null">Sin categoría</option>
 
-              <option
-                *ngFor="let categoria of categorias"
-                [ngValue]="categoria.idCategoria">
+              <option *ngFor="let categoria of categorias" [ngValue]="categoria.idCategoria">
                 {{ categoria.nombre }}
               </option>
             </select>
@@ -412,202 +401,189 @@
 
           <div class="col-md-6">
             <label class="form-label">Cantidad recibida *</label>
-            <input
-              type="number"
-              min="1"
-              class="form-control"
-              [(ngModel)]="conversion.cantidadRecibida">
+
+            <input type="number" min="1" step="1" class="form-control" [(ngModel)]="conversion.cantidadRecibida"
+              [disabled]="guardando">
           </div>
 
           <div class="col-md-4">
             <label class="form-label">Precio de compra</label>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              class="form-control"
-              [(ngModel)]="conversion.precioCompra">
+
+            <input type="number" min="0" step="0.01" class="form-control" [(ngModel)]="conversion.precioCompra"
+              [disabled]="guardando">
           </div>
 
           <div class="col-md-4">
             <label class="form-label">Precio de venta</label>
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              class="form-control"
-              [(ngModel)]="conversion.precioVenta">
+
+            <input type="number" min="0" step="0.01" class="form-control" [(ngModel)]="conversion.precioVenta"
+              [disabled]="guardando">
           </div>
 
           <div class="col-md-4">
             <label class="form-label">Stock mínimo</label>
-            <input
-              type="number"
-              min="0"
-              class="form-control"
-              [(ngModel)]="conversion.stockMinimo">
+
+            <input type="number" min="0" step="1" class="form-control" [(ngModel)]="conversion.stockMinimo"
+              [disabled]="guardando">
           </div>
 
           <div class="col-12">
             <label class="form-label">Motivo de entrada</label>
-            <input
-              type="text"
-              class="form-control"
-              [(ngModel)]="conversion.motivo">
+
+            <input type="text" class="form-control" [(ngModel)]="conversion.motivo" [disabled]="guardando">
           </div>
 
         </div>
       </div>
 
       <div class="modal-footer-custom">
-        <button
-          class="btn btn-light"
-          (click)="cerrarConversion()"
-          [disabled]="guardando">
+
+        <button type="button" class="btn btn-light" (click)="cerrarConversion()" [disabled]="guardando">
           Cancelar
         </button>
 
-        <button
-          class="btn btn-success"
-          (click)="confirmarConversion()"
-          [disabled]="guardando">
+        <button type="button" class="btn btn-success" (click)="confirmarConversion()" [disabled]="guardando">
 
-          <span
-            *ngIf="guardando"
-            class="spinner-border spinner-border-sm me-2">
+          <span *ngIf="guardando" class="spinner-border spinner-border-sm me-2">
           </span>
 
           <i class="bi bi-box-seam me-1"></i>
-          Registrar producto y entrada
+
+          {{ guardando ? 'Procesando...' : 'Registrar producto y entrada' }}
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VER DETALLES -->
+  <div class="modal-backdrop-custom" *ngIf="pedidoSeleccionado && !mostrarConversion && !mostrarFormulario">
+
+    <div class="modal-panel modal-large">
+
+      <div class="modal-header-custom">
+        <div>
+          <h4>Detalle del pedido #{{ pedidoSeleccionado.idPedido }}</h4>
+          <p>{{ obtenerNombreCliente(pedidoSeleccionado.idCliente) }}</p>
+        </div>
+
+        <button type="button" class="close-button" (click)="pedidoSeleccionado = null">
+          <i class="bi bi-x-lg"></i>
         </button>
       </div>
+
+      <div class="modal-body-custom">
+
+        <!-- INFORMACION DEL PEDIDO -->
+        <div class="order-information">
+
+          <div>
+            <small>Fecha de registro</small>
+            <strong>
+              {{ pedidoSeleccionado.fechaPedido | date:'dd/MM/yyyy HH:mm' }}
+            </strong>
+          </div>
+
+          <div>
+            <small>Registrado por</small>
+            <strong>
+              {{ obtenerNombreUsuario(pedidoSeleccionado.idUsuario) }}
+            </strong>
+          </div>
+
+          <div>
+            <small>Estado</small>
+            <span class="status-badge" [ngClass]="obtenerEstadoClase(pedidoSeleccionado.estado)">
+              {{ formatearEstado(pedidoSeleccionado.estado) }}
+            </span>
+          </div>
+
+          <div>
+            <small>Total estimado</small>
+            <strong>
+              {{ obtenerTotalEstimado(pedidoSeleccionado) | currency:'MXN':'symbol-narrow':'1.2-2' }}
+            </strong>
+          </div>
+
+        </div>
+
+        <!-- ARTICULOS -->
+        <h5 class="mt-4 mb-3">Artículos del pedido</h5>
+
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio estimado</th>
+                <th>Subtotal</th>
+                <th>Conversión</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let detalle of pedidoSeleccionado.detalles; trackBy: trackByDetalle">
+
+                <td>
+                  <strong>{{ detalle.descripcionProducto }}</strong>
+
+                  <small class="d-block text-muted">
+                    {{ detalle.observaciones || 'Sin observaciones' }}
+                  </small>
+                </td>
+
+                <td>{{ detalle.cantidad }}</td>
+
+                <td>
+                  {{ detalle.precioEstimado | currency:'MXN':'symbol-narrow':'1.2-2' }}
+                </td>
+
+                <td>
+                  {{ (detalle.cantidad * detalle.precioEstimado) | currency:'MXN':'symbol-narrow':'1.2-2' }}
+                </td>
+
+                <td>
+
+                  <span *ngIf="detalle.idProducto" class="text-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Convertido
+                  </span>
+
+                  <button type="button" *ngIf="!detalle.idProducto && pedidoSeleccionado.estado === 'RECIBIDO'"
+                    class="btn btn-sm btn-outline-success" (click)="abrirConversion(pedidoSeleccionado, detalle)">
+                    <i class="bi bi-box-arrow-in-down me-1"></i>
+                    Convertir
+                  </button>
+
+                  <span *ngIf="!detalle.idProducto && pedidoSeleccionado.estado !== 'RECIBIDO'" class="text-muted">
+                    Pendiente
+                  </span>
+
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <!-- OBSERVACIONES GENERALES -->
+        <div class="alert alert-light mt-3">
+          <strong>Observaciones generales:</strong>
+          {{ pedidoSeleccionado.observaciones || 'Sin observaciones generales.' }}
+        </div>
+
+      </div>
+
+      <div class="modal-footer-custom">
+        <button type="button" class="btn btn-primary" (click)="pedidoSeleccionado = null">
+          Cerrar
+        </button>
+      </div>
+
     </div>
   </div>
 
- 
-<!-- MODAL: VER DETALLES -->
-<div
-  class="modal-backdrop-custom"
-  *ngIf="pedidoSeleccionado && !mostrarConversion && !mostrarFormulario">
-
-  <div class="modal-panel modal-large">
-
-    <div class="modal-header-custom">
-      <div>
-        <h4>Detalle del pedido #{{ pedidoSeleccionado.idPedido }}</h4>
-        <p>{{ obtenerNombreCliente(pedidoSeleccionado.idCliente) }}</p>
-      </div>
-
-      <button
-        class="close-button"
-        (click)="pedidoSeleccionado = null">
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-
-    <div class="modal-body-custom">
-
-      <div class="order-information">
-        <div>
-          <small>Fecha de registro</small>
-          <strong>
-            {{ pedidoSeleccionado.fechaPedido | date:'dd/MM/yyyy HH:mm' }}
-          </strong>
-        </div>
-
-        <div>
-          <small>Estado</small>
-          <span
-            class="status-badge"
-            [ngClass]="obtenerEstadoClase(pedidoSeleccionado.estado)">
-            {{ formatearEstado(pedidoSeleccionado.estado) }}
-          </span>
-        </div>
-
-        <div>
-          <small>Total estimado</small>
-          <strong>
-            {{ obtenerTotalEstimado(pedidoSeleccionado) | currency:'MXN':'symbol-narrow':'1.2-2' }}
-          </strong>
-        </div>
-      </div>
-
-      <h5 class="mt-4 mb-3">Artículos del pedido</h5>
-
-      <div class="table-responsive">
-        <table class="table table-sm align-middle">
-          <thead>
-            <tr>
-              <th>Producto</th>
-              <th>Cantidad</th>
-              <th>Precio estimado</th>
-              <th>Subtotal</th>
-              <th>Conversión</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr
-              *ngFor="let detalle of pedidoSeleccionado.detalles; trackBy: trackByDetalle">
-
-              <td>
-                <strong>{{ detalle.descripcionProducto }}</strong>
-                <small class="d-block text-muted">
-                  {{ detalle.observaciones || 'Sin observaciones' }}
-                </small>
-              </td>
-
-              <td>{{ detalle.cantidad }}</td>
-
-              <td>
-                {{ detalle.precioEstimado | currency:'MXN':'symbol-narrow':'1.2-2' }}
-              </td>
-
-              <td>
-                {{ (detalle.cantidad * detalle.precioEstimado) | currency:'MXN':'symbol-narrow':'1.2-2' }}
-              </td>
-
-              <td>
-                <span *ngIf="detalle.idProducto" class="text-success">
-                  <i class="bi bi-check-circle-fill"></i>
-                  Convertido
-                </span>
-
-                <button
-                  *ngIf="!detalle.idProducto && pedidoSeleccionado.estado === 'RECIBIDO'"
-                  class="btn btn-sm btn-outline-success"
-                  (click)="abrirConversion(pedidoSeleccionado, detalle)">
-                  <i class="bi bi-box-arrow-in-down me-1"></i>
-                  Convertir
-                </button>
-
-                <span
-                  *ngIf="!detalle.idProducto && pedidoSeleccionado.estado !== 'RECIBIDO'"
-                  class="text-muted">
-                  Pendiente
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="alert alert-light mt-3">
-        <strong>Observaciones:</strong>
-        {{ pedidoSeleccionado.observaciones || 'Sin observaciones generales.' }}
-      </div>
-
-    </div>
-
-    <div class="modal-footer-custom">
-      <button
-        class="btn btn-primary"
-        (click)="pedidoSeleccionado = null">
-        Cerrar
-      </button>
-    </div>
-
-  </div>
 </div>
-
-

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 
 import { ReportesService } from '../../services/reportes/reportes.service';
 import { AuthService } from '../../services/auth/auth.service';
+import * as XLSX from 'xlsx';
 
 interface VentaReciente {
   id?: number;
@@ -274,6 +275,80 @@ export class DashboardComponent implements OnInit {
 
   esAdmin(): boolean {
   return this.authService.getUsuarioActual()?.rol?.toUpperCase() === 'ADMIN';
+}
+
+
+
+descargarStockBajoExcel(): void {
+
+  // Validar que sea administrador
+  if (!this.esAdmin()) {
+    return;
+  }
+
+  const productos = this.dashboard.productosStockBajo;
+
+  if (productos.length === 0) {
+    alert('No hay productos con stock bajo para descargar.');
+    return;
+  }
+
+  // Encabezados del reporte
+  const encabezados = [
+    'ID',
+    'Nombre del producto',
+    'Stock actual'
+  ];
+
+  const filas: any[][] = [];
+
+  for (const producto of productos) {
+
+    filas.push([
+      producto.id ?? '',
+      producto.nombre,
+      Number(producto.stock)
+    ]);
+
+  }
+
+  // Crear hoja de Excel
+  const datos = [encabezados, ...filas];
+
+  const hoja = XLSX.utils.aoa_to_sheet(datos);
+
+  // Ajustar ancho de columnas
+  hoja['!cols'] = [
+    { wch: 12 },
+    { wch: 40 },
+    { wch: 18 }
+  ];
+
+  // Altura de filas
+  hoja['!rows'] = [
+    { hpt: 30 },
+    ...filas.map(() => ({ hpt: 25 }))
+  ];
+
+  // Agregar filtros
+  hoja['!autofilter'] = {
+    ref: hoja['!ref']!
+  };
+
+  // Crear libro Excel
+  const libro = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    libro,
+    hoja,
+    'Stock bajo'
+  );
+
+  // Descargar archivo
+  XLSX.writeFile(
+    libro,
+    'Reporte_Productos_Stock_Bajo.xlsx'
+  );
 }
 
 }

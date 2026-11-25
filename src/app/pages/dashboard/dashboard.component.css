@@ -418,6 +418,58 @@
   }
 }
 
+
+
+
+
+
+
+/* BOTON DESCARGAR EXCEL */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-descargar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #198754;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.btn-descargar:hover:not(:disabled) {
+  background: #146c43;
+}
+
+.btn-descargar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 650px) {
   .dashboard-container {
     padding: 15px;
@@ -440,3 +492,15 @@
     flex-direction: column;
   }
 }
+
+@media (max-width: 576px) {
+  .header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .btn-descargar {
+    padding: 8px 10px;
+  }
+}
+

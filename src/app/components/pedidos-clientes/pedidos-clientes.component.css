@@ -421,3 +421,152 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+
+/* ==========================================
+   USUARIO QUE REGISTRO EL PEDIDO
+========================================== */
+
+.usuario-pedido {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 110px;
+}
+
+.usuario-pedido strong {
+  color: #263445;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.usuario-pedido small {
+  color: #8993a2;
+  font-size: 11px;
+}
+
+/* ==========================================
+   OBSERVACIONES EN TABLA
+========================================== */
+
+.observaciones-tabla {
+  display: inline-block;
+  max-width: 180px;
+  overflow: hidden;
+  color: #697587;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* ==========================================
+   INFORMACION DEL PEDIDO
+========================================== */
+
+.order-information {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding: 16px;
+  background: #f7f9fc;
+  border-radius: 10px;
+}
+
+.order-information div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.order-information small {
+  color: #788497;
+  font-size: 12px;
+}
+
+.order-information strong {
+  color: #263445;
+  font-size: 14px;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 900px) {
+  .order-information {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .observaciones-tabla {
+    max-width: 130px;
+  }
+}
+
+@media (max-width: 600px) {
+  .order-information {
+    grid-template-columns: 1fr;
+  }
+
+  .usuario-pedido {
+    min-width: 90px;
+  }
+}
+
+/* ==========================================
+   DESCARGAR PEDIDOS EN EXCEL
+========================================== */
+
+.btn-descargar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #198754;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-descargar:hover {
+  background: #146c43;
+}
+
+.btn-descargar i {
+  font-size: 16px;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-descargar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #198754;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.btn-descargar:hover {
+  background: #146c43;
+}
