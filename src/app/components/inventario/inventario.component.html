@@ -106,19 +106,29 @@
           </select>
         </div>
 
-        <!-- MOTIVO -->
-        <div class="form-group full-width">
-          <label>Motivo del movimiento</label>
+              <!-- MOTIVO -->
+        
+      <div class="form-group">
+        <label>Motivo del movimiento</label>
 
-          <textarea
-            class="form-control"
-            name="motivo"
-            [(ngModel)]="nuevoMovimiento.motivo"
-            rows="3"
-            placeholder="Describe el motivo del movimiento..."
-            required>
-          </textarea>
-        </div>
+        <select
+          class="form-select"
+          name="motivo"
+          [(ngModel)]="nuevoMovimiento.motivo"
+          required>
+
+          <option value="">Seleccionar motivo</option>
+          <option value="ABASTECIMIENTO">ABASTECIMIENTO</option>
+          <option value="COMPRA">COMPRA</option>
+          <option value="DEVOLUCION">DEVOLUCIÓN</option>
+          <option value="VENTA">VENTA</option>
+          <option value="MERMA">MERMA</option>
+          <option value="PRODUCTO_DAÑADO">PRODUCTO DAÑADO</option>
+          <option value="AJUSTE_INVENTARIO">AJUSTE DE INVENTARIO</option>
+          <option value="CORRECCION_STOCK">CORRECCIÓN DE STOCK</option>
+
+        </select>
+      </div>
 
       </div>
 
