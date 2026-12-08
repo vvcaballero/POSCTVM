@@ -1,4 +1,3 @@
-
 <aside class="sidebar" *ngIf="permisos">
 
   <!-- LOGOTIPO -->
@@ -27,57 +26,37 @@
     </ng-container>
 
     <!-- DASHBOARD -->
-    <a
-      *ngIf="tienePermiso('dashboardVer')"
-      routerLink="/dashboard"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      class="menu-item">
+    <a *ngIf="tienePermiso('dashboardVer')" routerLink="/dashboard" routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }" class="menu-item">
 
       <i class="bi bi-speedometer2"></i>
       <span>Dashboard</span>
     </a>
 
     <!-- PRODUCTOS -->
-    <a
-      *ngIf="tienePermiso('productosVer')"
-      routerLink="/productos"
-      routerLinkActive="active"
-      class="menu-item">
+    <a *ngIf="tienePermiso('productosVer')" routerLink="/productos" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-box-seam"></i>
       <span>Productos</span>
     </a>
 
     <!-- CATEGORÍAS: usa el permiso de productos -->
-<!-- CATEGORÍAS: solamente ADMIN -->
-    <a
-      *ngIf="esAdmin()"
-      routerLink="/categorias"
-      routerLinkActive="active"
-      class="menu-item">
+    <!-- CATEGORÍAS: solamente ADMIN -->
+    <a *ngIf="esAdmin()" routerLink="/categorias" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-tags"></i>
       <span>Categorías</span>
     </a>
 
     <!-- USUARIOS -->
-    <a
-      *ngIf="tienePermiso('usuariosVer')"
-      routerLink="/usuarios"
-      routerLinkActive="active"
-      class="menu-item">
+    <a *ngIf="tienePermiso('usuariosVer')" routerLink="/usuarios" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-people"></i>
       <span>Usuarios</span>
     </a>
 
     <!-- CLIENTES -->
-    <a
-      *ngIf="tienePermiso('clientesVer')"
-      routerLink="/clientes"
-      routerLinkActive="active"
-      class="menu-item">
+    <a *ngIf="tienePermiso('clientesVer')" routerLink="/clientes" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-person-vcard"></i>
       <span>Clientes</span>
@@ -93,33 +72,21 @@
     </ng-container>
 
     <!-- PUNTO DE VENTA -->
-    <a
-      *ngIf="tienePermiso('puntoVentaVer')"
-      routerLink="/punto-venta"
-      routerLinkActive="active"
-      class="menu-item">
+    <a *ngIf="tienePermiso('puntoVentaVer')" routerLink="/punto-venta" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-cart-plus"></i>
       <span>Punto de venta</span>
     </a>
 
     <!-- HISTORIAL DE VENTAS -->
-    <a
-      *ngIf="tienePermiso('ventasVer')"
-      routerLink="/ventas"
-      routerLinkActive="active"
-      class="menu-item">
+    <a *ngIf="tienePermiso('ventasVer')" routerLink="/ventas" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-receipt"></i>
       <span>Historial de ventas</span>
     </a>
 
     <!-- INVENTARIO -->
-    <a
-      *ngIf="tienePermiso('inventarioVer')"
-      routerLink="/inventario"
-      routerLinkActive="active"
-      class="menu-item">
+    <a *ngIf="tienePermiso('inventarioVer')" routerLink="/inventario" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-clipboard-data"></i>
       <span>Inventario</span>
@@ -134,22 +101,14 @@
     </ng-container>
 
     <!-- REPORTES -->
-    <a
-      *ngIf="tienePermiso('reportesVer')"
-      routerLink="/reportes"
-      routerLinkActive="active"
-      class="menu-item">
+    <a *ngIf="tienePermiso('reportesVer')" routerLink="/reportes" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-bar-chart-line"></i>
       <span>Reportes</span>
     </a>
 
     <!-- CONFIGURACIÓN -->
-    <a
-      *ngIf="tienePermiso('configuracionVer')"
-      routerLink="/configuracion"
-      routerLinkActive="active"
-      class="menu-item">
+    <a *ngIf="tienePermiso('configuracionVer')" routerLink="/configuracion" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-gear"></i>
       <span>Configuración</span>
@@ -158,27 +117,34 @@
     <!-- PEDIDOS DE CLIENTES -->
     <!-- Se relaciona provisionalmente con ventasVer porque
          todavía no existe un permiso propio en PermisoRol. -->
-    <a
-      *ngIf="tienePermiso('ventasVer')"
-      routerLink="/pedidos-clientes"
-      routerLinkActive="active"
-      class="menu-item">
+    <a *ngIf="tienePermiso('ventasVer')" routerLink="/pedidos-clientes" routerLinkActive="active" class="menu-item">
 
       <i class="bi bi-clipboard-check"></i>
       <span>Pedidos de clientes</span>
     </a>
 
+  <!-- SUCURSALES - SOLO ADMIN -->
+<a *ngIf="esAdmin()"
+   routerLink="/sucursales"
+   routerLinkActive="active"
+   class="menu-item">
+
+  <i class="bi bi-shop"></i>
+  <span>Sucursales</span>
+
+</a>
+
   </div>
 
   <!-- PIE DEL MENÚ -->
-<div class="sidebar-footer">
-  <div class="footer-status">
-    <span class="status-indicator"></span>
-    Sistema activo
-  </div>
+  <div class="sidebar-footer">
+    <div class="footer-status">
+      <span class="status-indicator"></span>
+      Sistema activo
+    </div>
 
-  <span>POSCTVM © 2026</span>
-  <span class="app-version"> <br>Versión{{ version }}</span>
-</div>
+    <span>POSCTVM © 2026</span>
+    <span class="app-version"> <br>Versión{{ version }}</span>
+  </div>
 
 </aside>

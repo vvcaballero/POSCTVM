@@ -1,0 +1,419 @@
+
+<main class="sucursales-page container-fluid py-4">
+
+  <!-- ENCABEZADO -->
+  <div class="sucursales-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="header-icon">
+          <i class="bi bi-shop"></i>
+        </span>
+        <h2 class="fw-bold mb-0">Sucursales</h2>
+      </div>
+
+      <p class="text-muted mb-0">
+        Administra las sucursales de tu negocio
+      </p>
+    </div>
+
+    @if (esAdmin()) {
+      <button
+        class="btn btn-primary btn-nuevo"
+        type="button"
+        (click)="nuevaSucursal()">
+
+        <i class="bi bi-plus-lg me-2"></i>
+        Nueva sucursal
+      </button>
+    }
+
+  </div>
+
+  <!-- RESUMEN -->
+  <div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+      <div class="summary-card">
+        <div class="summary-icon icon-total">
+          <i class="bi bi-shop"></i>
+        </div>
+        <div>
+          <span>Total de sucursales</span>
+          <h3>{{ sucursales().length }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="summary-card">
+        <div class="summary-icon icon-active">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <div>
+          <span>Sucursales activas</span>
+          <h3>{{ totalActivas() }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="summary-card">
+        <div class="summary-icon icon-inactive">
+          <i class="bi bi-pause-circle"></i>
+        </div>
+        <div>
+          <span>Sucursales inactivas</span>
+          <h3>{{ totalInactivas() }}</h3>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FORMULARIO -->
+  @if (mostrarFormulario()) {
+
+    <div class="card formulario-card mb-4">
+
+      <div class="card-header">
+        <div class="d-flex align-items-center gap-2">
+          <i
+            class="bi"
+            [class.bi-pencil-square]="editando()"
+            [class.bi-plus-circle]="!editando()">
+          </i>
+
+          <span>
+            {{ editando() ? 'Editar sucursal' : 'Registrar sucursal' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="card-body">
+
+        <form (ngSubmit)="guardarSucursal()">
+
+          <div class="row g-3">
+
+            <div class="col-md-4">
+              <label class="form-label">Código *</label>
+              <input
+                type="text"
+                class="form-control"
+                name="codigo"
+                [(ngModel)]="sucursal.codigo"
+                placeholder="Ej. SM"
+                maxlength="30"
+                required>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Nombre *</label>
+              <input
+                type="text"
+                class="form-control"
+                name="nombre"
+                [(ngModel)]="sucursal.nombre"
+                placeholder="Nombre de la sucursal"
+                maxlength="100"
+                required>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Teléfono</label>
+              <input
+                type="text"
+                class="form-control"
+                name="telefono"
+                [(ngModel)]="sucursal.telefono"
+                placeholder="Teléfono de contacto"
+                maxlength="30">
+            </div>
+
+            <div class="col-md-12">
+              <label class="form-label">Dirección</label>
+              <textarea
+                class="form-control"
+                name="direccion"
+                rows="2"
+                [(ngModel)]="sucursal.direccion"
+                placeholder="Dirección completa de la sucursal">
+              </textarea>
+            </div>
+
+            @if (editando()) {
+              <div class="col-md-4">
+                <label class="form-label">Estado</label>
+                <select
+                  class="form-select"
+                  name="activa"
+                  [(ngModel)]="sucursal.activa"
+                  [disabled]="sucursal.esPrincipal">
+
+                  <option [ngValue]="true">Activa</option>
+                  <option [ngValue]="false">Inactiva</option>
+
+                </select>
+              </div>
+            }
+
+            @if (sucursal.esPrincipal) {
+              <div class="col-12">
+                <div class="alert alert-info mb-0">
+                  <i class="bi bi-info-circle me-2"></i>
+                  Esta es la sucursal principal. No se puede desactivar.
+                </div>
+              </div>
+            }
+
+          </div>
+
+          <div class="form-actions mt-4 d-flex gap-2 flex-wrap">
+
+            <button
+              type="submit"
+              class="btn btn-success"
+              [disabled]="guardando()">
+
+              @if (guardando()) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Guardando...
+              } @else {
+                <i class="bi bi-check-circle me-2"></i>
+                {{ editando() ? 'Actualizar sucursal' : 'Guardar sucursal' }}
+              }
+
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-light"
+              [disabled]="guardando()"
+              (click)="cancelarFormulario()">
+              Cancelar
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+  }
+
+  <!-- TABLA -->
+  <div class="card sucursales-card">
+
+    <div class="sucursales-toolbar">
+
+      <div>
+        <h5 class="mb-1 fw-bold">Listado de sucursales</h5>
+        <small class="text-muted">
+          Consulta y administra las sucursales registradas
+        </small>
+      </div>
+
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Buscar sucursal..."
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          [ngModelOptions]="{standalone: true}">
+
+        @if (busqueda()) {
+          <button
+            type="button"
+            class="btn-clear-search"
+            title="Limpiar búsqueda"
+            (click)="busqueda.set('')">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        }
+
+      </div>
+
+    </div>
+
+    <div class="table-info">
+      <span>
+        <i class="bi bi-shop me-2"></i>
+        Sucursales encontradas:
+        <strong>{{ sucursalesFiltradas().length }}</strong>
+      </span>
+
+      @if (busqueda()) {
+        <span class="search-result">
+          Resultados para: <strong>{{ busqueda() }}</strong>
+        </span>
+      }
+    </div>
+
+    <div class="table-responsive">
+
+      <table class="table sucursales-table align-middle mb-0">
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>SUCURSAL</th>
+            <th>DIRECCIÓN</th>
+            <th>TELÉFONO</th>
+            <th>TIPO</th>
+            <th>ESTADO</th>
+            <th class="text-center">ACCIONES</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @if (cargando()) {
+            <tr>
+              <td colspan="7">
+                <div class="loading-state">
+                  <span class="spinner-border text-primary"></span>
+                  <p>Cargando sucursales...</p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+
+            @for (sucursal of sucursalesFiltradas(); track sucursal.id) {
+
+              <tr>
+
+                <td>
+                  <span class="sucursal-id">
+                    #{{ sucursal.id }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="sucursal-name">
+                    <strong>{{ sucursal.nombre }}</strong>
+                    <small>{{ sucursal.codigo }}</small>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="address-value">
+                    {{ sucursal.direccion || 'Sin dirección registrada' }}
+                  </span>
+                </td>
+
+                <td>
+                  {{ sucursal.telefono || 'No registrado' }}
+                </td>
+
+                <td>
+                  @if (sucursal.esPrincipal) {
+                    <span class="principal-badge">
+                      <i class="bi bi-star-fill me-1"></i>
+                      Principal
+                    </span>
+                  } @else {
+                    <span class="secondary-badge">
+                      Sucursal
+                    </span>
+                  }
+                </td>
+
+                <td>
+                  @if (sucursal.activa) {
+                    <span class="status-badge status-active">
+                      <span></span>
+                      Activa
+                    </span>
+                  } @else {
+                    <span class="status-badge status-inactive">
+                      <span></span>
+                      Inactiva
+                    </span>
+                  }
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="btn-action btn-edit"
+                      type="button"
+                      title="Editar sucursal"
+                      (click)="editarSucursal(sucursal)">
+                      <i class="bi bi-pencil-square"></i>
+                    </button>
+
+                    @if (!sucursal.esPrincipal && sucursal.activa) {
+                      <button
+                        class="btn-action btn-delete"
+                        type="button"
+                        title="Desactivar sucursal"
+                        (click)="desactivarSucursal(sucursal)">
+                        <i class="bi bi-power"></i>
+                      </button>
+                    }
+
+                    @if (!sucursal.esPrincipal && !sucursal.activa) {
+                      <button
+                        class="btn-action btn-activate"
+                        type="button"
+                        title="Activar sucursal"
+                        (click)="activarSucursal(sucursal)">
+                        <i class="bi bi-check-circle"></i>
+                      </button>
+                    }
+
+                  </div>
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="7">
+                  <div class="empty-state">
+                    <i class="bi bi-shop"></i>
+
+                    @if (busqueda()) {
+                      <h6>No se encontraron sucursales</h6>
+                      <p>No hay coincidencias para "{{ busqueda() }}"</p>
+
+                      <button
+                        class="btn btn-outline-primary btn-sm"
+                        type="button"
+                        (click)="busqueda.set('')">
+                        Limpiar búsqueda
+                      </button>
+                    } @else {
+                      <h6>No hay sucursales registradas</h6>
+                      <p>Registra una sucursal para comenzar.</p>
+                    }
+
+                  </div>
+                </td>
+              </tr>
+
+            }
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <div class="table-footer">
+      Mostrando {{ sucursalesFiltradas().length }}
+      de {{ sucursales().length }} sucursales
+    </div>
+
+  </div>
+
+</main>

@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +6,7 @@ import { Clientes } from '../../interfaces/clientes';
 import { Categorias } from '../../interfaces/categorias';
 import { LoginResponse } from '../../interfaces/login';
 import { Usuario } from '../../interfaces/usuarios';
-import { UsuariosService } from '../../services/usuarios/usuarios.service';
+
 import * as XLSX from 'xlsx';
 
 import {
@@ -18,10 +17,12 @@ import {
   RegistrarProductoPedidoRequest
 } from '../../interfaces/pedidos-clientes';
 
+import { UsuariosService } from '../../services/usuarios/usuarios.service';
 import { ClientesService } from '../../services/clientes/clientes.service';
 import { CategoriasService } from '../../services/categorias/categorias.service';
 import { AuthService } from '../../services/auth/auth.service';
 import { PedidosClientesService } from '../../services/pedidos-clientes/pedidos-clientes.service';
+import { ProductosService } from '../../services/productos/productos.service';
 
 interface DetalleFormulario {
   descripcionProducto: string;
@@ -70,6 +71,7 @@ export class PedidosClientesComponent implements OnInit {
 
   cargando = false;
   guardando = false;
+  generandoCodigo = false;
 
   error = '';
   mensaje = '';
@@ -117,7 +119,8 @@ export class PedidosClientesComponent implements OnInit {
     private clientesService: ClientesService,
     private categoriasService: CategoriasService,
     private authService: AuthService,
-    private usuariosService: UsuariosService
+    private usuariosService: UsuariosService,
+    private productosService: ProductosService
   ) { }
 
   // ==========================================
@@ -312,15 +315,12 @@ export class PedidosClientesComponent implements OnInit {
   aplicarFiltros(): void {
     let resultado = [...this.pedidos];
 
-    // Filtrar por estado
     if (this.filtroEstado !== 'TODOS') {
       resultado = resultado.filter(
         pedido => pedido.estado === this.filtroEstado
       );
     }
 
-    // Buscar por pedido, cliente, usuario, estado,
-    // observaciones o descripción de los artículos
     if (this.busqueda.trim()) {
       const termino = this.busqueda.toLowerCase().trim();
 
@@ -556,6 +556,51 @@ export class PedidosClientesComponent implements OnInit {
   }
 
   // ==========================================
+  // GENERAR CODIGO CONSECUTIVO
+  // ==========================================
+
+  generarCodigoPedido(): void {
+    this.generandoCodigo = true;
+    this.conversion.codigo = '';
+    this.error = '';
+
+    this.productosService.getProductos().subscribe({
+      next: response => {
+        this.generandoCodigo = false;
+
+        if (!Array.isArray(response.body)) {
+          this.error = response.mensaje ||
+            'No fue posible consultar los productos registrados.';
+          return;
+        }
+
+        let ultimoId = 0;
+
+        for (const producto of response.body) {
+          const id = Number(producto.idProducto);
+
+          if (Number.isFinite(id) && id > ultimoId) {
+            ultimoId = id;
+          }
+        }
+
+        const siguienteId = ultimoId + 1;
+
+        this.conversion.codigo =
+          'PEDIDO-' + String(siguienteId).padStart(3, '0');
+      },
+      error: err => {
+        this.generandoCodigo = false;
+
+        console.error('Error al consultar productos:', err);
+
+        this.error = err?.error?.mensaje ||
+          'Error al generar el código del producto.';
+      }
+    });
+  }
+
+  // ==========================================
   // CONVERTIR DETALLE EN PRODUCTO
   // ==========================================
 
@@ -587,10 +632,13 @@ export class PedidosClientesComponent implements OnInit {
 
     this.error = '';
     this.mensaje = '';
+
+    // Generar automáticamente el siguiente código PEDIDO-XXX
+    this.generarCodigoPedido();
   }
 
   cerrarConversion(): void {
-    if (this.guardando) {
+    if (this.guardando || this.generandoCodigo) {
       return;
     }
 
@@ -600,7 +648,7 @@ export class PedidosClientesComponent implements OnInit {
   }
 
   confirmarConversion(): void {
-    if (this.guardando) {
+    if (this.guardando || this.generandoCodigo) {
       return;
     }
 
@@ -645,8 +693,10 @@ export class PedidosClientesComponent implements OnInit {
 
     if (
       this.conversion.idCategoria !== null &&
-      (!Number.isInteger(Number(this.conversion.idCategoria)) ||
-        Number(this.conversion.idCategoria) <= 0)
+      (
+        !Number.isInteger(Number(this.conversion.idCategoria)) ||
+        Number(this.conversion.idCategoria) <= 0
+      )
     ) {
       this.error = 'Selecciona una categoría válida.';
       return;
@@ -766,8 +816,6 @@ export class PedidosClientesComponent implements OnInit {
     return detalle.idDetallePedido;
   }
 
-
-
   esAdministrador(): boolean {
     if (!this.usuarioActual || !this.usuarioActual.rol) {
       return false;
@@ -779,105 +827,100 @@ export class PedidosClientesComponent implements OnInit {
       .includes('admin');
   }
 
+  // ==========================================
+  // DESCARGAR EXCEL
+  // ==========================================
 
+  descargarPedidosExcel(): void {
 
-descargarPedidosExcel(): void {
-
-  // Solo el administrador puede descargar
-  if (!this.esAdministrador()) {
-    return;
-  }
-
-  if (this.pedidosFiltrados.length === 0) {
-    alert('No hay pedidos para descargar.');
-    return;
-  }
-
-  const encabezados = [
-    'Número de pedido',
-    'Cliente',
-    'Usuario',
-    'Fecha',
-    'Detalles del pedido',
-    'Observaciones',
-    'Total estimado',
-    'Estado'
-  ];
-
-  const filas: any[][] = [];
-
-  for (const pedido of this.pedidosFiltrados) {
-
-    let detallesTexto = '';
-
-    for (const detalle of pedido.detalles || []) {
-
-      const subtotal =
-        Number(detalle.cantidad) * Number(detalle.precioEstimado);
-
-      detallesTexto +=
-        `${detalle.descripcionProducto}\n` +
-        `Cantidad: ${detalle.cantidad}\n` +
-        `Precio: $${detalle.precioEstimado}\n` +
-        `Subtotal: $${subtotal}\n\n`;
+    if (!this.esAdministrador()) {
+      return;
     }
 
-    filas.push([
-      pedido.idPedido,
-      this.obtenerNombreCliente(pedido.idCliente),
-      this.obtenerNombreUsuario(pedido.idUsuario),
-      pedido.fechaPedido
-        ? new Date(pedido.fechaPedido).toLocaleString('es-MX')
-        : '',
-      detallesTexto.trim() || 'Sin artículos',
-      pedido.observaciones || 'Sin observaciones',
-      this.obtenerTotalEstimado(pedido),
-      this.formatearEstado(pedido.estado)
-    ]);
+    if (this.pedidosFiltrados.length === 0) {
+      alert('No hay pedidos para descargar.');
+      return;
+    }
+
+    const encabezados = [
+      'Número de pedido',
+      'Cliente',
+      'Usuario',
+      'Fecha',
+      'Detalles del pedido',
+      'Observaciones',
+      'Total estimado',
+      'Estado'
+    ];
+
+    const filas: any[][] = [];
+
+    for (const pedido of this.pedidosFiltrados) {
+
+      let detallesTexto = '';
+
+      for (const detalle of pedido.detalles || []) {
+
+        const subtotal =
+          Number(detalle.cantidad) *
+          Number(detalle.precioEstimado);
+
+        detallesTexto +=
+          `${detalle.descripcionProducto}\n` +
+          `Cantidad: ${detalle.cantidad}\n` +
+          `Precio: $${detalle.precioEstimado}\n` +
+          `Subtotal: $${subtotal}\n\n`;
+      }
+
+      filas.push([
+        pedido.idPedido,
+        this.obtenerNombreCliente(pedido.idCliente),
+        this.obtenerNombreUsuario(pedido.idUsuario),
+        pedido.fechaPedido
+          ? new Date(pedido.fechaPedido).toLocaleString('es-MX')
+          : '',
+        detallesTexto.trim() || 'Sin artículos',
+        pedido.observaciones || 'Sin observaciones',
+        this.obtenerTotalEstimado(pedido),
+        this.formatearEstado(pedido.estado)
+      ]);
+    }
+
+    const datos = [encabezados, ...filas];
+
+    const hoja = XLSX.utils.aoa_to_sheet(datos);
+
+    hoja['!cols'] = [
+      { wch: 16 },
+      { wch: 25 },
+      { wch: 20 },
+      { wch: 22 },
+      { wch: 45 },
+      { wch: 40 },
+      { wch: 18 },
+      { wch: 25 }
+    ];
+
+    hoja['!rows'] = [
+      { hpt: 30 },
+      ...filas.map(() => ({ hpt: 75 }))
+    ];
+
+    hoja['!autofilter'] = {
+      ref: hoja['!ref']!
+    };
+
+    const libro = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+      libro,
+      hoja,
+      'Pedidos'
+    );
+
+    XLSX.writeFile(
+      libro,
+      'Reporte_Pedidos_Clientes.xlsx'
+    );
   }
-
-  // Crear hoja de Excel
-  const datos = [encabezados, ...filas];
-
-  const hoja = XLSX.utils.aoa_to_sheet(datos);
-
-  // Ancho de las columnas
-  hoja['!cols'] = [
-    { wch: 16 }, // Pedido
-    { wch: 25 }, // Cliente
-    { wch: 20 }, // Usuario
-    { wch: 22 }, // Fecha
-    { wch: 45 }, // Detalles
-    { wch: 40 }, // Observaciones
-    { wch: 18 }, // Total
-    { wch: 25 }  // Estado
-  ];
-
-  // Altura de encabezados y filas
-  hoja['!rows'] = [
-    { hpt: 30 },
-    ...filas.map(() => ({ hpt: 75 }))
-  ];
-
-  // Activar filtros en encabezados
-  hoja['!autofilter'] = {
-    ref: hoja['!ref']!
-  };
-
-  // Crear libro
-  const libro = XLSX.utils.book_new();
-
-  XLSX.utils.book_append_sheet(
-    libro,
-    hoja,
-    'Pedidos'
-  );
-
-  // Descargar archivo
-  XLSX.writeFile(
-    libro,
-    'Reporte_Pedidos_Clientes.xlsx'
-  );
-}
-
 }

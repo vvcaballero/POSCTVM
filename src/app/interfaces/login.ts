@@ -1,7 +1,13 @@
-
 export interface LoginRequest {
   username: string;
   password: string;
+}
+
+export interface Sucursal {
+  id: number;
+  codigo: string;
+  nombre: string;
+  esPrincipal: boolean;
 }
 
 export interface LoginResponse {
@@ -9,7 +15,9 @@ export interface LoginResponse {
   nombre: string;
   username: string;
   rol: string;
-  token?: string;
+  token: string;
+  idSucursalActiva: number;
+  sucursales: Sucursal[];
 }
 
 export interface ResponseDTO<T> {

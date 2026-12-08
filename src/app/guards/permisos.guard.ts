@@ -5,9 +5,8 @@ import {
   Router
 } from '@angular/router';
 
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
 
 import { AuthService } from '../services/auth/auth.service';
 import { PermisosService } from '../services/permisos/permisos.service';
@@ -37,14 +36,22 @@ export const permisosGuard: CanActivateChildFn = async (route) => {
 
   const usuario = authService.getUsuarioActual();
 
-  // Si no hay sesión, regresar al login.
+  // Validar sesión.
   if (!usuario || !usuario.rol || !usuario.token) {
     return router.createUrlTree(['/login']);
   }
 
   const ruta = route.routeConfig?.path;
+  const rol = usuario.rol.toUpperCase();
 
-  // Si la ruta no tiene un permiso configurado, no permitir acceso.
+  // Sucursales: acceso exclusivo para ADMIN.
+  if (ruta === 'sucursales') {
+    return rol === 'ADMIN'
+      ? true
+      : router.createUrlTree(['/dashboard']);
+  }
+
+  // Validar que la ruta tenga un permiso configurado.
   if (!ruta || !permisosPorRuta[ruta]) {
     return router.createUrlTree(['/dashboard']);
   }
@@ -70,16 +77,16 @@ export const permisosGuard: CanActivateChildFn = async (route) => {
       return true;
     }
 
-    // No tiene permiso: enviarlo al dashboard si está autorizado.
     if (permisos.dashboardVer) {
       return router.createUrlTree(['/dashboard']);
     }
 
-    // Si tampoco puede ver el dashboard, cerrar el acceso a la zona privada.
     return router.createUrlTree(['/login']);
 
   } catch (error) {
+
     console.error('Error al validar permisos:', error);
+
     return router.createUrlTree(['/login']);
   }
 };

@@ -29,3 +29,55 @@
 .form-select {
   border-radius: 6px;
 }
+
+
+
+.modal-backdrop-custom {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1050;
+}
+
+.asignacion-modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: none;
+  border-radius: 12px;
+}
+
+.asignacion-modal .card-header {
+  padding: 18px 22px;
+}
+
+.asignacion-modal .card-body {
+  padding: 22px;
+}
+
+.asignacion-modal .list-group-item {
+  padding: 15px;
+}
+
+.asignacion-modal .form-check-input {
+  cursor: pointer;
+}
+
+.asignacion-modal .form-check-label {
+  cursor: pointer;
+}
+
+@media (max-width: 576px) {
+  .modal-backdrop-custom {
+    padding: 10px;
+  }
+
+  .asignacion-modal .list-group-item {
+    padding: 12px;
+  }
+}

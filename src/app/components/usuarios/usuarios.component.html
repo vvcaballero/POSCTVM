@@ -1,3 +1,4 @@
+
 <main class="container-fluid py-4">
 
   <!-- ENCABEZADO -->
@@ -17,7 +18,7 @@
 
   </div>
 
-  <!-- FORMULARIO -->
+  <!-- FORMULARIO DE USUARIOS -->
   @if (mostrarFormulario()) {
 
     <div class="card shadow-sm border-0 mb-4">
@@ -179,6 +180,7 @@
               <th>Usuario</th>
               <th>Rol</th>
               <th>Estado</th>
+              <th class="text-center">Sucursales</th>
               <th class="text-center">Acciones</th>
             </tr>
 
@@ -190,12 +192,16 @@
 
               <tr>
 
+                <!-- ID -->
                 <td>{{ usuario.idUsuario }}</td>
 
+                <!-- NOMBRE -->
                 <td>{{ usuario.nombre }}</td>
 
+                <!-- USUARIO -->
                 <td>{{ usuario.username }}</td>
 
+                <!-- ROL -->
                 <td>
                   <span
                     class="badge"
@@ -207,6 +213,7 @@
                   </span>
                 </td>
 
+                <!-- ESTADO -->
                 <td>
 
                   @if (usuario.activo) {
@@ -217,11 +224,29 @@
 
                 </td>
 
+                <!-- ASIGNAR SUCURSALES -->
                 <td class="text-center">
 
                   <button
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    title="Asignar sucursales"
+                    (click)="abrirAsignacion(usuario)">
+
+                    <i class="bi bi-shop me-1"></i>
+                    Asignar
+
+                  </button>
+
+                </td>
+
+                <!-- ACCIONES -->
+                <td class="text-center">
+
+                  <button
+                    type="button"
                     class="btn btn-sm btn-warning me-2"
-                    title="Editar"
+                    title="Editar usuario"
                     (click)="editarUsuario(usuario)">
 
                     <i class="bi bi-pencil-square"></i>
@@ -229,8 +254,9 @@
                   </button>
 
                   <button
+                    type="button"
                     class="btn btn-sm btn-danger"
-                    title="Eliminar"
+                    title="Eliminar usuario"
                     (click)="eliminarUsuario(usuario)">
 
                     <i class="bi bi-trash"></i>
@@ -244,8 +270,12 @@
             } @empty {
 
               <tr>
-                <td colspan="6" class="text-center py-4 text-muted">
+                <td colspan="7" class="text-center py-4 text-muted">
+
+                  <i class="bi bi-people fs-3 d-block mb-2"></i>
+
                   No hay usuarios registrados.
+
                 </td>
               </tr>
 
@@ -259,12 +289,251 @@
 
     </div>
 
+    <!-- PIE DE TABLA -->
     <div class="card-footer bg-white">
+
       <small class="text-muted">
         Total de usuarios: {{ usuarios().length }}
       </small>
+
     </div>
 
   </div>
+
+
+  <!-- ====================================== -->
+  <!-- MODAL DE ASIGNACIÓN DE SUCURSALES -->
+  <!-- ====================================== -->
+
+  @if (mostrarAsignacion()) {
+
+    <div class="modal-backdrop-custom">
+
+      <div class="card shadow-lg asignacion-modal">
+
+        <!-- ENCABEZADO DEL MODAL -->
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+
+          <div>
+
+            <h5 class="mb-0">
+              <i class="bi bi-shop me-2"></i>
+              Asignar sucursales
+            </h5>
+
+            <small>
+              {{ usuarioAsignacion()?.nombre }}
+              ({{ usuarioAsignacion()?.username }})
+            </small>
+
+          </div>
+
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            title="Cerrar"
+            (click)="cerrarAsignacion()">
+          </button>
+
+        </div>
+
+        <!-- CONTENIDO DEL MODAL -->
+        <div class="card-body">
+
+          <p class="text-muted mb-3">
+            Selecciona las sucursales donde podrá trabajar este usuario.
+          </p>
+
+          <!-- CARGANDO -->
+          @if (cargandoSucursales() || cargandoAsignaciones()) {
+
+            <div class="text-center py-5">
+
+              <div
+                class="spinner-border text-primary"
+                role="status">
+              </div>
+
+              <p class="mt-3 mb-0 text-muted">
+                Cargando sucursales y asignaciones...
+              </p>
+
+            </div>
+
+          } @else {
+
+            <!-- EXISTEN SUCURSALES -->
+            @if (sucursalesDisponibles().length > 0) {
+
+              <div class="list-group">
+
+                @for (sucursal of sucursalesDisponibles(); track sucursal.id) {
+
+                  <div class="list-group-item">
+
+                    <div class="d-flex justify-content-between align-items-center gap-3">
+
+                      <!-- CHECKBOX DE SUCURSAL -->
+                      <div class="form-check flex-grow-1">
+
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          [id]="'sucursal-' + sucursal.id"
+                          [checked]="idsSucursalesSeleccionadas().includes(sucursal.id!)"
+                          (change)="cambiarSucursalSeleccionada(
+                            sucursal.id!,
+                            $any($event.target).checked
+                          )">
+
+                        <label
+                          class="form-check-label fw-semibold"
+                          [for]="'sucursal-' + sucursal.id">
+
+                          {{ sucursal.nombre }}
+
+                          <small class="d-block text-muted">
+                            Código: {{ sucursal.codigo }}
+                          </small>
+
+                          @if (sucursal.direccion) {
+                            <small class="d-block text-muted">
+                              {{ sucursal.direccion }}
+                            </small>
+                          }
+
+                        </label>
+
+                      </div>
+
+                      <!-- SUCURSAL PREDETERMINADA -->
+                      @if (idsSucursalesSeleccionadas().includes(sucursal.id!)) {
+
+                        <div class="form-check">
+
+                          <input
+                            class="form-check-input"
+                            type="radio"
+                            name="sucursalPredeterminada"
+                            [id]="'predeterminada-' + sucursal.id"
+                            [checked]="idSucursalPredeterminada() === sucursal.id"
+                            (change)="seleccionarPredeterminada(sucursal.id!)">
+
+                          <label
+                            class="form-check-label small"
+                            [for]="'predeterminada-' + sucursal.id">
+
+                            Predeterminada
+
+                          </label>
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                }
+
+              </div>
+
+              <!-- RESUMEN -->
+              <div class="alert alert-info mt-3 mb-0">
+
+                <div class="d-flex align-items-start">
+
+                  <i class="bi bi-info-circle me-2 mt-1"></i>
+
+                  <div>
+
+                    <strong>Resumen de asignación</strong>
+
+                    <p class="mb-1 mt-2">
+                      Sucursales seleccionadas:
+                      <strong>
+                        {{ idsSucursalesSeleccionadas().length }}
+                      </strong>
+                    </p>
+
+                    <p class="mb-0">
+                      La sucursal predeterminada será la que se utilice
+                      inicialmente al iniciar sesión.
+                    </p>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            } @else {
+
+              <!-- SIN SUCURSALES -->
+              <div class="alert alert-warning mb-0">
+
+                <i class="bi bi-exclamation-triangle me-2"></i>
+
+                No hay sucursales activas disponibles.
+
+                Primero registra o activa una sucursal.
+
+              </div>
+
+            }
+
+          }
+
+        </div>
+
+        <!-- BOTONES DEL MODAL -->
+        <div class="card-footer bg-white d-flex justify-content-end gap-2">
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="cerrarAsignacion()"
+            [disabled]="guardandoAsignacion()">
+
+            Cancelar
+
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-success"
+            (click)="guardarAsignacion()"
+            [disabled]="
+              cargandoSucursales() ||
+              cargandoAsignaciones() ||
+              guardandoAsignacion() ||
+              sucursalesDisponibles().length === 0
+            ">
+
+            @if (guardandoAsignacion()) {
+
+              <span
+                class="spinner-border spinner-border-sm me-2">
+              </span>
+
+              Guardando...
+
+            } @else {
+
+              <i class="bi bi-save me-2"></i>
+              Guardar asignaciones
+
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
 
 </main>

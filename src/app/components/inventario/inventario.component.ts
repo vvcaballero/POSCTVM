@@ -43,7 +43,7 @@ export class InventarioComponent implements OnInit {
     private inventarioService: InventarioService,
     private productosService: ProductosService,
     private usuariosService: UsuariosService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.cargarProductos();
@@ -92,8 +92,8 @@ export class InventarioComponent implements OnInit {
 
     const peticion = this.filtroProducto
       ? this.inventarioService.getMovimientosPorProducto(
-          this.filtroProducto
-        )
+        this.filtroProducto
+      )
       : this.inventarioService.getMovimientos();
 
     peticion.subscribe({
@@ -140,7 +140,7 @@ export class InventarioComponent implements OnInit {
     }
 
     if (!this.nuevoMovimiento.cantidad ||
-        !Number.isInteger(this.nuevoMovimiento.cantidad)) {
+      !Number.isInteger(this.nuevoMovimiento.cantidad)) {
       this.mensajeError = 'Ingresa una cantidad entera válida';
       return;
     }
@@ -160,16 +160,14 @@ export class InventarioComponent implements OnInit {
     this.inventarioService
       .registrarMovimiento(this.nuevoMovimiento)
       .subscribe({
+
         next: (response) => {
 
           this.guardando = false;
 
-          if (response.mensaje !== 'OK') {
-            this.mensajeError = response.mensaje;
-            return;
-          }
-
-          this.mensajeExito = 'Movimiento registrado correctamente';
+          // El HTTP 200 indica que la petición fue exitosa.
+          this.mensajeExito =
+            response.mensaje || 'Movimiento registrado correctamente';
 
           this.nuevoMovimiento = {
             idProducto: 0,
@@ -179,17 +177,19 @@ export class InventarioComponent implements OnInit {
             idUsuario: 0
           };
 
-          // Actualizar stock y movimientos
           this.cargarProductos();
           this.cargarMovimientos();
         },
+
         error: (error) => {
+
           this.guardando = false;
 
           this.mensajeError =
             error.error?.mensaje ||
             'No fue posible registrar el movimiento';
         }
+
       });
   }
 

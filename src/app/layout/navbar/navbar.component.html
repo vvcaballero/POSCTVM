@@ -1,3 +1,4 @@
+
 <header class="navbar-container">
 
   <div class="navbar-left">
@@ -9,12 +10,55 @@
 
   <div class="navbar-right">
 
+    <!-- FECHA -->
     <div class="navbar-date">
       <i class="bi bi-calendar3"></i>
       <span>{{ fechaActual | date:'dd/MM/yyyy' }}</span>
     </div>
 
-    <!-- NOTIFICACIONES + MENÚ -->
+
+<!-- SELECTOR DE SUCURSAL -->
+<div
+  class="navbar-sucursal"
+  *ngIf="sucursalesDisponibles.length > 0">
+
+  <i class="bi bi-shop"></i>
+
+  <select
+    (change)="cambiarSucursal($event)"
+    [disabled]="cambiandoSucursal"
+    title="Cambiar sucursal">
+
+    <option
+      *ngFor="let sucursal of sucursalesDisponibles"
+      [value]="sucursal.id"
+      [selected]="esSucursalActiva(sucursal)">
+
+      {{ sucursal.nombre }}
+
+      <ng-container *ngIf="sucursal.esPrincipal">
+        (Principal)
+      </ng-container>
+
+    </option>
+
+  </select>
+
+  <i
+    class="bi bi-chevron-down sucursal-chevron"
+    *ngIf="!cambiandoSucursal">
+  </i>
+
+  <span
+    class="sucursal-cargando"
+    *ngIf="cambiandoSucursal">
+    Cambiando...
+  </span>
+
+</div>
+
+
+    <!-- NOTIFICACIONES -->
     <div class="notif-wrapper">
 
       <button
@@ -26,46 +70,75 @@
 
         <i class="bi bi-bell"></i>
 
-        <span class="notification-badge" *ngIf="totalNotificaciones > 0">
+        <span
+          class="notification-badge"
+          *ngIf="totalNotificaciones > 0">
+
           {{ totalNotificaciones > 99 ? '99+' : totalNotificaciones }}
+
         </span>
+
       </button>
 
-      <div class="notif-menu" *ngIf="menuNotificacionesAbierto">
+      <div
+        class="notif-menu"
+        *ngIf="menuNotificacionesAbierto">
 
         <div class="notif-header">
           <strong>Notificaciones</strong>
-          <span *ngIf="totalNotificaciones > 0">{{ totalNotificaciones }}</span>
+
+          <span *ngIf="totalNotificaciones > 0">
+            {{ totalNotificaciones }}
+          </span>
         </div>
 
-        <div class="notif-list" *ngIf="totalNotificaciones > 0">
+        <div
+          class="notif-list"
+          *ngIf="totalNotificaciones > 0">
+
           <button
             type="button"
             class="notif-item"
             *ngFor="let n of notificacionesVisibles"
             (click)="irANotificacion(n)">
 
-            <div class="notif-icon" [class.agotado]="n.tipo === 'agotado'">
-              <i class="bi"
-                 [class.bi-x-octagon]="n.tipo === 'agotado'"
-                 [class.bi-exclamation-triangle]="n.tipo === 'stock-bajo'"></i>
+            <div
+              class="notif-icon"
+              [class.agotado]="n.tipo === 'agotado'">
+
+              <i
+                class="bi"
+                [class.bi-x-octagon]="n.tipo === 'agotado'"
+                [class.bi-exclamation-triangle]="n.tipo === 'stock-bajo'">
+              </i>
+
             </div>
 
             <div class="notif-text">
               <strong>{{ n.titulo }}</strong>
               <span>{{ n.detalle }}</span>
             </div>
+
           </button>
 
-          <p class="notif-more" *ngIf="notificacionesOcultas > 0">
+          <p
+            class="notif-more"
+            *ngIf="notificacionesOcultas > 0">
+
             y {{ notificacionesOcultas }} más...
+
           </p>
+
         </div>
 
-        <div class="notif-empty" *ngIf="totalNotificaciones === 0">
+        <div
+          class="notif-empty"
+          *ngIf="totalNotificaciones === 0">
+
           <i class="bi bi-check-circle"></i>
           <strong>Todo en orden</strong>
           <span>No hay alertas por ahora.</span>
+
         </div>
 
         <button
@@ -73,14 +146,16 @@
           class="notif-footer"
           *ngIf="totalNotificaciones > 0"
           (click)="verInventario()">
+
           Ver inventario
+
         </button>
 
       </div>
 
     </div>
 
-    <!-- PERFIL + MENÚ -->
+    <!-- PERFIL -->
     <div class="user-profile-wrapper">
 
       <button
@@ -98,19 +173,30 @@
           <span>{{ rolUsuario }}</span>
         </div>
 
-        <i class="bi bi-chevron-down chevron" [class.abierto]="menuUsuarioAbierto"></i>
+        <i
+          class="bi bi-chevron-down chevron"
+          [class.abierto]="menuUsuarioAbierto">
+        </i>
+
       </button>
 
-      <div class="user-menu" *ngIf="menuUsuarioAbierto">
+      <div
+        class="user-menu"
+        *ngIf="menuUsuarioAbierto">
 
         <div class="user-menu-header">
           <strong>{{ nombreUsuario }}</strong>
           <span>{{ rolUsuario }}</span>
         </div>
 
-        <button type="button" class="user-menu-item logout" (click)="cerrarSesion()">
+        <button
+          type="button"
+          class="user-menu-item logout"
+          (click)="cerrarSesion()">
+
           <i class="bi bi-box-arrow-right"></i>
-          Cerrar sesión.
+          Cerrar sesión
+
         </button>
 
       </div>

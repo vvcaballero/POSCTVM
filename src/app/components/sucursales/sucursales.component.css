@@ -1,0 +1,422 @@
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.sucursales-page {
+  min-height: 100%;
+  background: #f5f7fb;
+}
+
+.sucursales-header {
+  gap: 15px;
+}
+
+.header-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: #e9efff;
+  color: #3563d9;
+  font-size: 21px;
+}
+
+.btn-nuevo {
+  border-radius: 9px;
+  padding: 10px 17px;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(53, 99, 217, .15);
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  height: 100%;
+  background: #fff;
+  border: 1px solid #e9edf4;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(20, 40, 80, .035);
+}
+
+.summary-card span {
+  color: #788397;
+  font-size: 13px;
+}
+
+.summary-card h3 {
+  margin: 4px 0 0;
+  color: #26354d;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.summary-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 21px;
+}
+
+.icon-total {
+  color: #3563d9;
+  background: #eaf0ff;
+}
+
+.icon-active {
+  color: #16845b;
+  background: #e5f7ef;
+}
+
+.icon-inactive {
+  color: #c17b20;
+  background: #fff3df;
+}
+
+.formulario-card,
+.sucursales-card {
+  border: 1px solid #e9edf4;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(20, 40, 80, .035);
+}
+
+.formulario-card .card-header {
+  padding: 15px 20px;
+  color: #334155;
+  background: #fff;
+  border-bottom: 1px solid #edf0f5;
+  font-weight: 700;
+}
+
+.formulario-card .card-header i {
+  color: #3563d9;
+  font-size: 18px;
+}
+
+.formulario-card .card-body {
+  padding: 22px;
+}
+
+.form-label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-control,
+.form-select {
+  min-height: 40px;
+  border-color: #dfe5ed;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #8ba9f5;
+  box-shadow: 0 0 0 3px rgba(53, 99, 217, .09);
+}
+
+.form-actions .btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sucursales-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 20px;
+}
+
+.sucursales-toolbar h5 {
+  color: #26354d;
+  font-size: 16px;
+}
+
+.sucursales-toolbar small {
+  font-size: 12px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(100%, 340px);
+}
+
+.search-box > i {
+  position: absolute;
+  left: 13px;
+  color: #8a96a9;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.search-box input {
+  padding: 10px 38px 10px 37px;
+  background: #f9fafc;
+  border: 1px solid #e4e9f0;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.btn-clear-search {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: #8793a5;
+  cursor: pointer;
+}
+
+.table-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 20px;
+  color: #68758a;
+  background: #f9fafc;
+  border-top: 1px solid #edf0f5;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 12px;
+}
+
+.table-info strong {
+  color: #334155;
+}
+
+.search-result {
+  color: #3563d9;
+}
+
+.sucursales-table {
+  min-width: 850px;
+}
+
+.sucursales-table thead th {
+  padding: 14px 15px;
+  color: #788397;
+  background: #fff;
+  border-bottom: 1px solid #e9edf4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .45px;
+  white-space: nowrap;
+}
+
+.sucursales-table tbody td {
+  padding: 15px;
+  border-bottom: 1px solid #f0f2f6;
+  color: #536176;
+  font-size: 12px;
+}
+
+.sucursales-table tbody tr:hover {
+  background: #fafbfe;
+}
+
+.sucursal-id {
+  color: #7c899c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sucursal-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sucursal-name strong {
+  color: #334155;
+  font-size: 13px;
+}
+
+.sucursal-name small {
+  color: #8490a2;
+  font-size: 11px;
+}
+
+.address-value {
+  display: block;
+  max-width: 240px;
+  line-height: 1.5;
+}
+
+.principal-badge,
+.secondary-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.principal-badge {
+  color: #956a13;
+  background: #fff5dc;
+}
+
+.secondary-badge {
+  color: #64748b;
+  background: #f0f3f7;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.status-badge > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.status-active {
+  color: #16845b;
+  background: #e6f7ef;
+}
+
+.status-active > span {
+  background: #20a56e;
+}
+
+.status-inactive {
+  color: #a45e39;
+  background: #fff0e9;
+}
+
+.status-inactive > span {
+  background: #d98256;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+
+.btn-action {
+  width: 31px;
+  height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.btn-edit {
+  color: #3563d9;
+  background: #edf2ff;
+}
+
+.btn-edit:hover {
+  color: #fff;
+  background: #3563d9;
+}
+
+.btn-delete {
+  color: #d34d4d;
+  background: #fff0f0;
+}
+
+.btn-delete:hover {
+  color: #fff;
+  background: #d34d4d;
+}
+
+.btn-activate {
+  color: #16845b;
+  background: #e6f7ef;
+}
+
+.btn-activate:hover {
+  color: #fff;
+  background: #16845b;
+}
+
+.loading-state,
+.empty-state {
+  padding: 45px 15px;
+  text-align: center;
+}
+
+.loading-state p {
+  margin: 12px 0 0;
+  color: #7b8798;
+  font-size: 13px;
+}
+
+.empty-state > i {
+  display: block;
+  margin-bottom: 12px;
+  color: #bdc7d5;
+  font-size: 35px;
+}
+
+.empty-state h6 {
+  color: #475569;
+  font-weight: 700;
+}
+
+.empty-state p {
+  color: #8a95a6;
+  font-size: 12px;
+}
+
+.table-footer {
+  padding: 13px 20px;
+  color: #8a95a6;
+  background: #fff;
+  border-top: 1px solid #edf0f5;
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  .sucursales-page {
+    padding: 15px !important;
+  }
+
+  .sucursales-toolbar {
+    align-items: stretch;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .summary-card {
+    padding: 15px;
+  }
+
+  .formulario-card .card-body {
+    padding: 15px;
+  }
+}

@@ -17,6 +17,9 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 
 import { permisosGuard } from './guards/permisos.guard';
+import { SucursalesComponent } from './components/sucursales/sucursales.component';
+import { adminGuard } from './guards/admin.guard';
+
 
 export const routes: Routes = [
 
@@ -42,6 +45,7 @@ export const routes: Routes = [
       { path: 'categorias', component: CategoriasComponent },
       { path: 'clientes', component: ClientesComponent },
       { path: 'usuarios', component: UsuariosComponent },
+      { path: 'sucursales',  component: SucursalesComponent, canActivate: [adminGuard]},
       { path: 'inventario', component: InventarioComponent },
       { path: 'punto-venta', component: PuntoVentaComponent },
       { path: 'ventas', component: VentasComponent },
